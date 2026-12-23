@@ -1,0 +1,34 @@
+'use strict';
+/* Otwiera zaszyfrowaną paczkę z aplikacją. Hasła nie ma w kodzie i nigdzie się go nie wysyła. */
+(async()=>{
+const PACZKA='tresc-bd6d59cce68b.bin', $=i=>document.getElementById(i);
+const naZadanie=r=>new Promise((ok,zle)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>zle(r.error)});
+const sejf=async(tryb,co)=>{const o=indexedDB.open('etykieta-klucz',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');const b=await naZadanie(o);try{return await naZadanie(co(b.transaction('k',tryb).objectStore('k')))}finally{b.close()}};
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+const brama=$('brama'), blad=t=>{$('blad').textContent=t};
+/* paczka: 4 bajty liczby iteracji, 16 bajtów soli, 12 bajtów IV, szyfrogram */
+let dane; const pobierz=async()=>{ if(dane) return dane; const r=await fetch(PACZKA); if(!r.ok) throw Error('siec'); return dane=new Uint8Array(await r.arrayBuffer()) };
+const norm=s=>s.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+async function klucz(h){ const d=await pobierz(), it=new DataView(d.buffer).getUint32(0);
+  const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(h)),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d.slice(4,20),iterations:it},m,{name:'AES-GCM',length:256},false,['decrypt']) }
+async function otworz(k){ const d=await pobierz(); return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(20,32)},k,d.slice(32))) }
+function uruchom(b){ /* 4 bajty długości spisu, spis JSON, pliki */
+  const n=new DataView(b.buffer).getUint32(0), spis=JSON.parse(new TextDecoder().decode(b.slice(4,4+n))); let p=4+n; const pl={}, obr={};
+  for(const [nazwa,dl,typ] of spis){ const c=b.slice(p,p+dl); p+=dl; if(typ==='text') pl[nazwa]=new TextDecoder().decode(c); else obr[nazwa.replace('img/','')]=URL.createObjectURL(new Blob([c],{type:typ})) }
+  self.__OBR=obr; brama.remove(); $('zamek').remove();
+  const st=document.createElement('style'); st.textContent=pl['styl.css']; document.head.append(st);
+  document.body.insertAdjacentHTML('beforeend','<main id="ekran"></main><nav id="pasek" aria-label="Menu"></nav>');
+  const s=document.createElement('script'); s.textContent=['baza.js','pytania.js','silnik.js','app.js'].map(x=>pl[x]).join('\n;\n'); document.body.append(s);
+  navigator.storage?.persist?.().catch(()=>{}) }
+brama.onsubmit=async e=>{ e.preventDefault(); const g=brama.querySelector('button'), h=$('haslo').value; if(!norm(h)) return blad('Wpisz hasło.');
+  g.disabled=true; g.textContent='Otwieram…'; blad(''); let k,b;
+  try{ await pobierz() }catch(x){ blad('Nie mogę pobrać aplikacji. Sprawdź internet i spróbuj jeszcze raz.') }
+  if(dane) try{ k=await klucz(h); b=await otworz(k) }catch(x){ blad('To nie to hasło. Sprawdź litery i spróbuj jeszcze raz.') }
+  g.disabled=false; g.textContent='Otwórz';
+  if(b){ try{ await sejf('readwrite',s=>s.put(k,'k')) }catch(x){} uruchom(b) } };
+$('pokaz').onchange=e=>{$('haslo').type=e.target.checked?'text':'password'};
+let k=null; try{ k=await sejf('readonly',s=>s.get('k')) }catch(x){}
+if(k){ let b=null; try{ b=await otworz(k) }catch(x){ if(!dane) blad('Nie mogę pobrać aplikacji. Sprawdź internet i otwórz ją ponownie.') } if(b) return uruchom(b) }
+brama.hidden=false;
+})();
