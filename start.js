@@ -1,7 +1,7 @@
 'use strict';
 /* Otwiera zaszyfrowaną paczkę z aplikacją. Hasła nie ma w kodzie i nigdzie się go nie wysyła. */
 (async()=>{
-const PACZKA='tresc-9185ea92035b.bin', $=i=>document.getElementById(i);
+const PACZKA='tresc-f97532cf50bf.bin', $=i=>document.getElementById(i);
 const naZadanie=r=>new Promise((ok,zle)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>zle(r.error)});
 const sejf=async(tryb,co)=>{const o=indexedDB.open('etykieta-klucz',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');const b=await naZadanie(o);try{return await naZadanie(co(b.transaction('k',tryb).objectStore('k')))}finally{b.close()}};
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -19,7 +19,7 @@ function uruchom(b){ /* 4 bajty długości spisu, spis JSON, pliki */
   self.__OBR=obr; brama.remove(); $('zamek').remove();
   const st=document.createElement('style'); st.textContent=pl['styl.css']; document.head.append(st);
   document.body.insertAdjacentHTML('beforeend','<main id="ekran"></main><nav id="pasek" aria-label="Menu"></nav>');
-  const s=document.createElement('script'); s.textContent=['baza.js','pytania.js','silnik.js','app.js'].map(x=>pl[x]).join('\n;\n'); document.body.append(s);
+  const s=document.createElement('script'); s.textContent=['baza.js','pytania.js','silnik.js','podpowiedzi.js','app.js'].map(x=>pl[x]).join('\n;\n'); document.body.append(s);
   navigator.storage?.persist?.().catch(()=>{}) }
 brama.onsubmit=async e=>{ e.preventDefault(); const g=brama.querySelector('button'), h=$('haslo').value; if(!norm(h)) return blad('Wpisz hasło.');
   g.disabled=true; g.textContent='Otwieram…'; blad(''); let k,b;
