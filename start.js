@@ -1,7 +1,7 @@
 'use strict';
 /* Otwiera zaszyfrowaną paczkę z aplikacją. Hasła nie ma w kodzie i nigdzie się go nie wysyła. */
 (async()=>{
-const PACZKA='tresc-f97532cf50bf.bin', $=i=>document.getElementById(i);
+const PACZKA='tresc-f5d955da7a39.bin', $=i=>document.getElementById(i);
 const naZadanie=r=>new Promise((ok,zle)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>zle(r.error)});
 const sejf=async(tryb,co)=>{const o=indexedDB.open('etykieta-klucz',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');const b=await naZadanie(o);try{return await naZadanie(co(b.transaction('k',tryb).objectStore('k')))}finally{b.close()}};
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
