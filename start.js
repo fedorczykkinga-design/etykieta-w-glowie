@@ -1,10 +1,20 @@
 'use strict';
 /* Otwiera zaszyfrowaną paczkę z aplikacją. Hasła nie ma w kodzie i nigdzie się go nie wysyła. */
 (async()=>{
-const PACZKA='tresc-20b32e42ceab.bin', $=i=>document.getElementById(i);
+const PACZKA='tresc-fc13b6836dbf.bin', $=i=>document.getElementById(i);
 const naZadanie=r=>new Promise((ok,zle)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>zle(r.error)});
 const sejf=async(tryb,co)=>{const o=indexedDB.open('etykieta-klucz',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');const b=await naZadanie(o);try{return await naZadanie(co(b.transaction('k',tryb).objectStore('k')))}finally{b.close()}};
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+self.__WERSJA='27 grudnia 2026 19:40';
+/* Aktualizacja bez zamykania aplikacji: telefon sprawdza nową wersję przy każdym powrocie do aplikacji i co godzinę.
+   Wczytuje ją od razu, a w trakcie ćwiczenia dopiero po wyjściu z niego, żeby nic nie zginęło. */
+if('serviceWorker' in navigator){ const sw=navigator.serviceWorker, byla=!!sw.controller; let nowa=false, rej=null;
+  const zajeta=()=>location.hash==='#sesja'||[...document.querySelectorAll('textarea,input[type=password],input:not([type])')].some(x=>x.value&&x===document.activeElement);
+  const wczytaj=()=>{ if(nowa&&!zajeta()){ nowa=false; location.reload() } }, sprawdz=()=>{ if(!document.hidden) rej?.update().catch(()=>{}) };
+  sw.addEventListener('controllerchange',()=>{ if(byla){ nowa=true; wczytaj() } });
+  sw.onmessage=e=>{ if(e.data==='sama?') e.ports[0].postMessage('tak') };
+  addEventListener('hashchange',()=>setTimeout(wczytaj,50)); document.addEventListener('visibilitychange',()=>{ sprawdz(); wczytaj() });
+  document.addEventListener('focusout',()=>setTimeout(wczytaj,300)); setInterval(sprawdz,36e5);
+  sw.register('sw.js',{updateViaCache:'none'}).then(r=>{rej=r}).catch(()=>{}) }
 const brama=$('brama'), blad=t=>{$('blad').textContent=t};
 /* paczka: 4 bajty liczby iteracji, 16 bajtów soli, 12 bajtów IV, szyfrogram */
 let dane; const pobierz=async()=>{ if(dane) return dane; const r=await fetch(PACZKA); if(!r.ok) throw Error('siec'); return dane=new Uint8Array(await r.arrayBuffer()) };
