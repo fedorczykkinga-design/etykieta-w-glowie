@@ -1,10 +1,10 @@
 'use strict';
 /* Otwiera zaszyfrowaną paczkę z aplikacją. Hasła nie ma w kodzie i nigdzie się go nie wysyła. */
 (async()=>{
-const PACZKA='tresc-be2eb5cc6afa.bin', $=i=>document.getElementById(i);
+const PACZKA='tresc-3344f6159242.bin', $=i=>document.getElementById(i);
 const naZadanie=r=>new Promise((ok,zle)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>zle(r.error)});
 const sejf=async(tryb,co)=>{const o=indexedDB.open('etykieta-klucz',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');const b=await naZadanie(o);try{return await naZadanie(co(b.transaction('k',tryb).objectStore('k')))}finally{b.close()}};
-self.__WERSJA='29 grudnia 2026 14:08';
+self.__WERSJA='29 grudnia 2026 23:30';
 /* Aktualizacja bez zamykania aplikacji: telefon sprawdza nową wersję przy każdym powrocie do aplikacji i co godzinę.
    Wczytuje ją od razu, a w trakcie ćwiczenia dopiero po wyjściu z niego, żeby nic nie zginęło. */
 if('serviceWorker' in navigator){ const sw=navigator.serviceWorker, byla=!!sw.controller; let nowa=false, rej=null;
